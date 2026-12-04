@@ -61,7 +61,14 @@ nav.main .hot::after{content:"NEW";font:700 9px/1 var(--body);background:var(--c
   .hdr{flex-wrap:wrap;gap:10px}
   .logo img{height:38px}
   .search{order:5;flex-basis:100%;max-width:none}
-  .hdr .btn-amz span{display:none}
+  .hdr{gap:8px 2px;padding-top:8px;padding-bottom:8px}
+  .logo img{height:32px}
+  .hicons{gap:0}
+  .icon-btn{width:40px;height:40px}
+  .hdr .btn-amz{padding:8px 12px;font-size:12.5px;margin-left:4px}
+  .hdr .btn-amz svg,.hdr .btn-amz .amz-pre{display:none}
+  .search input{padding:9px 44px 9px 16px;font-size:14px}
+  .search button{width:32px}
   .menu-toggle{display:grid}
   nav.main{display:none}
   nav.main.open{display:block}
@@ -139,7 +146,7 @@ section.block{padding:72px 0}
 
 /* story band */
 .story{background:var(--coral);color:#fff;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
-.story .grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:40px;align-items:center;padding:70px 0}
+.story .grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:40px;align-items:center;padding-top:70px;padding-bottom:70px}
 .story h2{font-size:clamp(36px,5vw,64px);color:#fff}
 .story h2 em{font-style:normal;color:var(--ink)}
 .story p{font-size:17px;max-width:560px}
@@ -149,7 +156,7 @@ section.block{padding:72px 0}
 .fact{background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:16px;padding:12px 16px}
 .fact b{font:400 26px/1 var(--head);display:block;color:var(--coral-deep)}
 .fact span{font-size:13px}
-@media (max-width:860px){.story .grid{grid-template-columns:1fr;padding:50px 0}.story .mascot{max-width:260px}}
+@media (max-width:860px){.story .grid{grid-template-columns:1fr;padding-top:50px;padding-bottom:50px}.story .mascot{max-width:260px}}
 
 /* how to buy */
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:s}
@@ -268,7 +275,7 @@ table.nut td:last-child,table.nut th:last-child{text-align:right}
 .faq details p{margin:0;padding:0 20px 18px;color:var(--ink-2)}
 .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:26px;padding:40px 0 70px}
 .cards-info{display:grid;gap:12px}
-.cards-info a,.cards-info div{display:flex;gap:14px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:16px;padding:16px 18px;text-decoration:none}
+.cards-info>a,.cards-info>div{display:flex;gap:14px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:16px;padding:16px 18px;text-decoration:none}
 .cards-info svg{width:24px;height:24px;color:var(--coral-deep);flex:none}
 .cards-info b{display:block}
 .cards-info span{font-size:14px;color:var(--ink-2)}
@@ -349,3 +356,16 @@ form.cform input:focus,form.cform textarea:focus{outline:none;border-color:var(-
 .how{margin:0;padding-left:18px;font-size:13.5px;color:var(--ink-2);display:grid;gap:4px}
 .disclose{flex-basis:100%;font-size:12px}
 @media (max-width:860px){.cart-grid{grid-template-columns:1fr}.cart-sum{position:static}.cart-line{grid-template-columns:70px 1fr;grid-template-areas:"img info" "qty price"}.cl-img{width:70px;height:70px;grid-area:img}.cl-info{grid-area:info}.qty{grid-area:qty;justify-self:start}.cl-price{grid-area:price}}
+
+/* keep grid columns from pushing past the screen on phones */
+.auth-grid>*,.acct-grid>*,.cgrid>*{min-width:0}
+.cards-info span,.cards-info b{overflow-wrap:anywhere}
+@media (max-width:380px){.hdr .logo img{height:28px}.icon-btn{width:36px;height:36px}.acct-link{padding:7px}.hdr .btn-amz{padding:7px 10px;font-size:12px;margin-left:2px}.menu-toggle{width:34px}}
+@media (max-width:340px){.hdr .acct-link{display:none}}
+footer.site a,footer.site li{overflow-wrap:anywhere}
+.fgrid>*{min-width:0}
+form.cform,form.cform>*,form.cform input,form.cform select,form.cform textarea{min-width:0;max-width:100%}
+@media (max-width:360px){.auth-card .cform,.cgrid form.cform{padding-left:16px;padding-right:16px}}
+.amz-confirm{background:#fff8d1;border:2px dashed var(--ink);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.45;margin:4px 0 12px}
+/* bigger tap targets on phones */
+@media (max-width:760px){.wish{width:42px;height:42px}.fgrid li a{display:inline-block;padding:7px 0}.topstrip .right a{padding:6px 0}}
