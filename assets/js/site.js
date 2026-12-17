@@ -2,6 +2,9 @@
 (function () {
   var ROOT = document.documentElement.getAttribute('data-root') || '';
   var CAT = window.GRAINLEY_CATALOG || [];
+  // small image copies: t/ for thumbnails, card/ for combo product cards
+  function thumb(u) { return String(u).replace(/assets\/(packs|combos)\/([^\/]+)$/, 'assets/$1/t/$2'); }
+  function cardImg(u) { return String(u).replace(/assets\/combos\/([^\/]+)$/, 'assets/combos/card/$1'); }
   var $ = function (s, el) { return (el || document).querySelector(s); };
   var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
 
@@ -42,7 +45,7 @@
       var words = q.split(/\s+/);
       var hits = CAT.filter(function (p) { var h = (p.name + ' ' + p.keywords).toLowerCase(); return words.every(function (w) { return h.indexOf(w) > -1; }); }).slice(0, 8);
       box.innerHTML = hits.length ? hits.map(function (p) {
-        return '<a href="' + ROOT + p.url + '"><img src="' + ROOT + p.img + '" alt="" loading="lazy"><span><b>' + p.name + '</b><small>' + p.sub + ' · from ₹' + p.price + '</small></span></a>';
+        return '<a href="' + ROOT + p.url + '"><img src="' + ROOT + thumb(p.img) + '" alt="" loading="lazy"><span><b>' + p.name + '</b><small>' + p.sub + ' · from ₹' + p.price + '</small></span></a>';
       }).join('') : '<a href="' + ROOT + 'shop.html"><span><b>No match for “' + q.replace(/</g, '') + '”</b><small>Browse all products</small></span></a>';
       box.style.display = 'block'; sel = -1;
     }
@@ -113,7 +116,7 @@
     var total = 0, qty = 0;
     $('#cart-lines').innerHTML = keys.map(function (a) {
       var it = ITEMS[a], q = c[a]; total += it.price * q; qty += q;
-      return '<div class="cart-line"><a class="cl-img" href="' + ROOT + it.url + '" style="--bg:' + it.bg + '"><img src="' + ROOT + it.img + '" alt=""></a>' +
+      return '<div class="cart-line"><a class="cl-img" href="' + ROOT + it.url + '" style="--bg:' + it.bg + '"><img src="' + ROOT + thumb(it.img) + '" alt=""></a>' +
         '<div class="cl-info"><a href="' + ROOT + it.url + '"><b>' + it.name + '</b></a><span>' + it.v + '</span><span class="cl-unit">' + inr(it.price) + ' each</span></div>' +
         '<div class="qty" data-asin="' + a + '"><button data-d="-1" aria-label="Decrease quantity">−</button><span aria-live="polite">' + q + '</span><button data-d="1" aria-label="Increase quantity">+</button></div>' +
         '<div class="cl-price">' + inr(it.price * q) + '<button class="linkbtn rm" data-asin="' + a + '">Remove</button></div></div>';
@@ -175,7 +178,7 @@
     empty.style.display = items.length ? 'none' : 'block';
     grid.innerHTML = items.map(function (p) {
       return '<article class="card"><button class="wish" data-id="' + p.id + '" aria-label="Remove ' + p.name + ' from wishlist" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8.4 3.3 5 6.8 5c2 0 3.6 1.1 5.2 3 1.6-1.9 3.2-3 5.2-3C20.7 5 23 8.4 21.5 11.8 19.5 16.4 12 21 12 21z"/></svg></button>' +
-        '<a class="media" href="' + ROOT + p.url + '" style="--bg:' + p.bg + '"><img src="' + ROOT + p.img + '" alt="' + p.name + '" loading="lazy"></a>' +
+        '<a class="media" href="' + ROOT + p.url + '" style="--bg:' + p.bg + '"><img src="' + ROOT + cardImg(p.img) + '" alt="' + p.name + '" loading="lazy"></a>' +
         '<div class="body"><span class="tier">' + p.sub + '</span><h3><a href="' + ROOT + p.url + '">' + p.name + '</a></h3>' +
         '<div class="row"><div class="price">₹' + p.price + '<small>on Amazon</small></div><a class="btn btn-amz" href="' + p.amazon + '" target="_blank" rel="noopener">Buy on Amazon</a></div></div></article>';
     }).join('');
