@@ -1,7 +1,29 @@
 <!doctype html>
 <html lang="en-IN" data-root="">
 <head>
-<script>document.write('<base href="'+(location.hostname.slice(-10)==="github.io"?"/grainley-website/":"/")+'">')</script>
+<script>
+/* Works on both bigdeepak.github.io/grainley-website/ and grainleyfoods.com.
+   Also sends links from the old grainleyfoods.com site to the matching new page. */
+(function () {
+  var gh = /\.github\.io$/.test(location.hostname), B = gh ? '/grainley-website/' : '/';
+  document.write('<base href="' + B + '">');
+  var path = location.pathname.slice(B.length).replace(/\/+$/, '').replace(/\.html$/, '').toLowerCase();
+  var q = new URLSearchParams(location.search), to = null;
+  var KW = [['makhana','makhana'],['chia','chia-seeds'],['flax','flax-seeds'],['pumpkin','pumpkin-seeds'],['sunflower','sunflower-seeds'],
+    ['basil','basil-seeds'],['sabja','basil-seeds'],['watermelon','watermelon-seeds'],['muskmelon','muskmelon-seeds'],['sesame','sesame-seeds'],
+    ['quinoa','quinoa'],['jaggery','jaggery-powder'],['moringa','moringa-powder'],['wheatgrass','wheatgrass-powder'],['mix','seed-mix']];
+  var CAT = {'makhana':'makhana','combo-packs':'combos','health-powders':'powders','superfoods':'powders','natural-sweeteners':'powders','grains':'grains'};
+  var m = path.match(/^product\/([\w-]+)$/);
+  if (m) { to = 'shop.html'; for (var i = 0; i < KW.length; i++) if (m[1].indexOf(KW[i][0]) > -1) { to = 'products/' + KW[i][1] + '.html'; break; } }
+  else if (path === 'products' || path === 'shop') { var c = (q.get('category') || '').toLowerCase(); to = 'shop.html' + (CAT[c] ? '?cat=' + CAT[c] : /seed/.test(c) ? '?cat=seeds' : ''); }
+  else if (path === 'offers') to = 'shop.html?cat=combos';
+  else if (path === 'checkout') to = 'cart.html';
+  else if (path === 'order-success') to = 'index.html';
+  else if (path === 'forgot-password') to = 'login.html';
+  else if (path === 'profile' || path.indexOf('profile/') === 0) to = 'account.html';
+  if (to) location.replace(B + to);
+})();
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Page not found | Grainley Foods</title>
@@ -15,7 +37,7 @@
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=9">
+<link rel="stylesheet" href="assets/css/site.css?v=10">
 
 </head>
 <body data-page="404">
@@ -30,7 +52,7 @@
     <a class="logo" href="index.html" aria-label="Grainley Foods home"><img src="assets/img/logo.webp" alt="Grainley Foods" width="125" height="46"></a>
     <form class="search" role="search" action="shop.html">
       <label class="sr" for="q">Search products</label>
-      <input id="q" type="search" placeholder="Search makhana, seeds, powders…" autocomplete="off">
+      <input id="q" name="q" type="search" placeholder="Search makhana, seeds, powders…" autocomplete="off">
       <button aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
       <div class="results" role="listbox"></div>
     </form>
@@ -85,7 +107,7 @@
         <li><a href="https://www.amazon.in/s?k=Grainley+Foods&tag=grainleyfoods-21" target="_blank" rel="noopener">All products on Amazon</a></li></ul></div>
       <div><h4>Contact Us</h4><ul class="contact">
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 006 6L16 13l5 2v4a2 2 0 01-2 2A16 16 0 013 5a2 2 0 012-2z"/></svg><a href="tel:+919044459990">+91-9044459990</a></li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><a href="mailto:wecare@grainleyfoods.com">wecare@grainleyfoods.com</a></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><a href="mailto:wecare@grainleyfoods.com">wecare<wbr>@grainleyfoods.com</a></li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Mon–Sat, 9:00 AM – 7:00 PM</span></li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><a href="https://www.google.com/maps/search/?api=1&amp;query=Allied+Traders+594%2F035+Near+Vrindavan+Sector+6+C+Neel+Matha+Road+Nagar+Nigam+Food+Safety+Zone-19+Lucknow+Uttar+Pradesh+226002" target="_blank" rel="noopener">Allied Traders, 594/035, Near Vrindavan Sector 6 C, Neel Matha Road, Nagar Nigam Food Safety Zone-19, Lucknow, Uttar Pradesh 226002</a></li></ul></div>
     </div>
@@ -98,6 +120,6 @@
 </footer>
 <div class="lb" aria-hidden="true"><button aria-label="Close">×</button><img alt=""></div>
 <script src="assets/js/catalog.js?v=8"></script>
-<script src="assets/js/site.js?v=8"></script>
-<script type="module" src="assets/js/auth.js?v=2"></script>
+<script src="assets/js/site.js?v=10"></script>
+<script type="module" src="assets/js/auth.js?v=3"></script>
 </body></html>

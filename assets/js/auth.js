@@ -23,6 +23,7 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 setPersistence(auth, browserLocalPersistence).catch(() => {});
+window.__authReady = true;
 
 const ROOT = document.documentElement.getAttribute('data-root') || '';
 const $ = (s, el) => (el || document).querySelector(s);
@@ -45,7 +46,8 @@ const ERR = {
 const msg = (e) => ERR[e && e.code] || 'Something went wrong. Please try again.';
 function show(el, text, ok) { if (!el) return; el.textContent = text; el.className = 'form-msg ' + (ok ? 'ok' : 'err'); el.hidden = false; }
 function busy(btn, on, label) { if (!btn) return; btn.disabled = on; if (label) btn.textContent = on ? 'Please wait…' : label; }
-const next = () => { const n = new URLSearchParams(location.search).get('next'); return n && /^[\w\-./]+\.html$/.test(n) ? ROOT + n : ROOT + 'account.html'; };
+// only pages inside this site: no leading slash, no '//' or '..', no scheme
+const next = () => { const n = new URLSearchParams(location.search).get('next'); return n && /^(?!.*(\/\/|\.\.))[\w\-]+(\/[\w\-]+)*\.html$/.test(n) ? ROOT + n : ROOT + 'account.html'; };
 
 // ---------- header account link ----------
 function paintHeader(user, profile) {
@@ -85,8 +87,9 @@ document.addEventListener('wishlist-change', (e) => {
 async function loadProfile(user) {
   const snap = await getDoc(doc(db, 'customers', user.uid));
   if (snap.exists()) return snap.data();
+  if (window.__justSignedUp) return { name: user.displayName || '', email: user.email };
   const p = { name: user.displayName || '', email: user.email, phone: '', city: '', birthday: '', marketingOptIn: false, wishlist: [], createdAt: serverTimestamp(), updatedAt: serverTimestamp() };
-  await setDoc(doc(db, 'customers', user.uid), p);
+  await setDoc(doc(db, 'customers', user.uid), p, { merge: true });
   return p;
 }
 
@@ -118,7 +121,7 @@ if (sf) sf.addEventListener('submit', async (e) => {
       name, email, phone: (f.get('phone') || '').trim(), city: (f.get('city') || '').trim(), birthday: f.get('birthday') || '',
       marketingOptIn: !!f.get('marketing'), consentAt: serverTimestamp(), wishlist: localWish(),
       source: 'website', createdAt: serverTimestamp(), updatedAt: serverTimestamp()
-    });
+    }, { merge: true });
     sendEmailVerification(cred.user).catch(() => {});
     show(out, 'Welcome to the Grainley Family! Taking you to your account…', true);
     setTimeout(() => location.replace(next()), 1200);

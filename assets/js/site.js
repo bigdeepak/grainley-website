@@ -7,7 +7,7 @@
 
   // ---------- storage (wishlist lives only in this browser) ----------
   var store = {
-    get: function () { try { return JSON.parse(localStorage.getItem('grainley-wishlist') || '[]'); } catch (e) { return []; } },
+    get: function () { try { var v = JSON.parse(localStorage.getItem('grainley-wishlist') || '[]'); return Array.isArray(v) ? v.filter(function (x, i) { return typeof x === 'string' && v.indexOf(x) === i; }) : []; } catch (e) { return []; } },
     set: function (v) { try { localStorage.setItem('grainley-wishlist', JSON.stringify(v)); } catch (e) {} }
   };
   function toast(msg) {
@@ -29,9 +29,19 @@
     if (document.body.dataset.page === 'wishlist') renderWishlist();
   });
 
+  // ---------- account forms: never submit before the login system is ready ----------
+  $$('#login-form,#signup-form,#profile-form').forEach(function (f) {
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (window.__authReady) return;
+      var out = $('.form-msg', f); if (out) { out.textContent = 'Still connecting to your account. Please check your internet and try again in a moment.'; out.className = 'form-msg err'; out.hidden = false; }
+    });
+  });
+
   // ---------- mobile menu ----------
   var mt = $('.menu-toggle');
   if (mt) mt.addEventListener('click', function () { var n = $('nav.main'); var o = n.classList.toggle('open'); mt.setAttribute('aria-expanded', o); });
+  document.addEventListener('keydown', function (e) { var n = $('nav.main'); if (e.key === 'Escape' && n && n.classList.contains('open')) { n.classList.remove('open'); if (mt) { mt.setAttribute('aria-expanded', 'false'); mt.focus(); } } });
 
   // ---------- search ----------
   $$('.search').forEach(function (form) {
@@ -40,10 +50,10 @@
       q = q.trim().toLowerCase();
       if (!q) { box.style.display = 'none'; return; }
       var words = q.split(/\s+/);
-      var hits = CAT.filter(function (p) { var h = (p.name + ' ' + p.keywords).toLowerCase(); return words.every(function (w) { return h.indexOf(w) > -1; }); }).slice(0, 8);
+      var all = CAT.filter(function (p) { var h = (p.name + ' ' + p.keywords).toLowerCase(); return words.every(function (w) { return h.indexOf(w) > -1; }); }), hits = all.slice(0, 8);
       box.innerHTML = hits.length ? hits.map(function (p) {
         return '<a href="' + ROOT + p.url + '"><img src="' + ROOT + p.img + '" alt="" loading="lazy"><span><b>' + p.name + '</b><small>' + p.sub + ' · from ₹' + p.price + '</small></span></a>';
-      }).join('') : '<a href="' + ROOT + 'shop.html"><span><b>No match for “' + q.replace(/</g, '') + '”</b><small>Browse all products</small></span></a>';
+      }).join('') + (all.length > 8 ? '<a class="see-all" href="' + ROOT + 'shop.html?q=' + encodeURIComponent(q) + '"><span><b>See all ' + all.length + ' results</b></span></a>' : '') : '<a href="' + ROOT + 'shop.html"><span><b>No match for “' + q.replace(/</g, '') + '”</b><small>Browse all products</small></span></a>';
       box.style.display = 'block'; sel = -1;
     }
     input.addEventListener('input', function () { render(input.value); });
@@ -56,10 +66,11 @@
       items.forEach(function (a, i) { a.classList.toggle('on', i === sel); });
     });
     form.addEventListener('submit', function (e) {
-      e.preventDefault(); var on = $('a.on', box) || $('a', box);
-      if (on && input.value.trim()) location.href = on.href; else location.href = ROOT + 'shop.html';
+      e.preventDefault(); var on = $('a.on', box), q = input.value.trim();
+      if (on) location.href = on.href; else location.href = ROOT + 'shop.html' + (q ? '?q=' + encodeURIComponent(q) : '');
     });
     document.addEventListener('click', function (e) { if (!form.contains(e.target)) box.style.display = 'none'; });
+    form.addEventListener('focusout', function (e) { if (!form.contains(e.relatedTarget)) box.style.display = 'none'; });
   });
 
   // ---------- product gallery + lightbox ----------
@@ -83,7 +94,7 @@
   // ---------- cart (stored in this browser; synced to the account when logged in) ----------
   var ITEMS = window.GRAINLEY_ITEMS || {}, TAG = window.GRAINLEY_TAG || '';
   var cartStore = {
-    get: function () { try { var c = JSON.parse(localStorage.getItem('grainley-cart') || '{}'); return (c && typeof c === 'object' && !Array.isArray(c)) ? c : {}; } catch (e) { return {}; } },
+    get: function () { try { var c = JSON.parse(localStorage.getItem('grainley-cart') || '{}'), out = {}, known = window.GRAINLEY_ITEMS || null; if (!c || typeof c !== 'object' || Array.isArray(c)) return {}; Object.keys(c).forEach(function (a) { var q = Math.floor(Number(c[a])); if (/^[A-Z0-9]{10}$/.test(a) && q > 0 && (!known || known[a])) out[a] = Math.min(q, 20); }); return out; } catch (e) { return {}; } },
     set: function (v) { try { localStorage.setItem('grainley-cart', JSON.stringify(v)); } catch (e) {} document.dispatchEvent(new CustomEvent('cart-change', { detail: v })); }
   };
   window.GrainleyCart = cartStore;
@@ -147,15 +158,20 @@
   // ---------- shop filters ----------
   if (document.body.dataset.page === 'shop') {
     var grid = $('.grid-cards'), cards = $$('.card', grid), chips = $$('.chip'), sortSel = $('#sort');
-    var params = new URLSearchParams(location.search), current = params.get('cat') || 'all';
+    var params = new URLSearchParams(location.search), current = (params.get('cat') || 'all').toLowerCase(), query = (params.get('q') || '').trim().toLowerCase();
+    if (!chips.some(function (c) { return c.dataset.cat === current; })) current = 'all';
+    var qWords = query ? query.split(/\s+/) : [], qHit = {};
+    CAT.forEach(function (p) { var h = (p.name + ' ' + p.keywords).toLowerCase(); if (qWords.every(function (w) { return h.indexOf(w) > -1; })) qHit[p.url.split('/').pop()] = 1; });
+    var si = $('.search input'); if (si && query) si.value = params.get('q');
     function apply() {
       chips.forEach(function (c) { c.setAttribute('aria-pressed', c.dataset.cat === current ? 'true' : 'false'); });
       var shown = 0;
-      cards.forEach(function (c) { var ok = current === 'all' || c.dataset.cat.split(' ').indexOf(current) > -1; c.style.display = ok ? '' : 'none'; if (ok) shown++; });
+      cards.forEach(function (c) { var link = $('a[href]', c), file = link ? link.getAttribute('href').split('/').pop() : '';
+        var ok = (current === 'all' || c.dataset.cat.split(' ').indexOf(current) > -1) && (!query || qHit[file]); c.style.display = ok ? '' : 'none'; if (ok) shown++; });
       $('.count-shown').textContent = shown + (shown === 1 ? ' product' : ' products');
-      var h = $('.cat-title'); if (h) h.textContent = (chips.filter(function (c) { return c.dataset.cat === current; })[0] || chips[0]).dataset.title;
+      var h = $('.cat-title'); if (h) h.textContent = query ? (shown ? 'Results for “' + params.get('q').trim() + '”' : 'No products match “' + params.get('q').trim() + '”') : (chips.filter(function (c) { return c.dataset.cat === current; })[0] || chips[0]).dataset.title;
     }
-    chips.forEach(function (c) { c.addEventListener('click', function () { current = c.dataset.cat; history.replaceState(null, '', current === 'all' ? 'shop.html' : 'shop.html?cat=' + current); apply(); }); });
+    chips.forEach(function (c) { c.addEventListener('click', function () { current = c.dataset.cat; query = ''; history.replaceState(null, '', current === 'all' ? 'shop.html' : 'shop.html?cat=' + current); apply(); }); });
     sortSel.addEventListener('change', function () {
       var v = sortSel.value;
       cards.sort(function (a, b) {

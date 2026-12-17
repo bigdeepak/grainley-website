@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Shop | Grainley Foods</title>
+<script>
+/* Old grainleyfoods.com links like /products?category=makhana land here: send them to the shop. */
+(function () {
+  var c = (new URLSearchParams(location.search).get('category') || '').toLowerCase();
+  var CAT = { 'makhana': 'makhana', 'combo-packs': 'combos', 'health-powders': 'powders', 'superfoods': 'powders', 'natural-sweeteners': 'powders', 'grains': 'grains' };
+  var cat = CAT[c] || (/seed/.test(c) ? 'seeds' : '');
+  location.replace('../shop.html' + (cat ? '?cat=' + cat : ''));
+})();
+</script>
+</head>
+<body><p><a href="../shop.html">Go to the Grainley shop</a></p></body>
+</html>

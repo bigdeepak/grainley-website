@@ -359,13 +359,29 @@ form.cform input:focus,form.cform textarea:focus{outline:none;border-color:var(-
 
 /* keep grid columns from pushing past the screen on phones */
 .auth-grid>*,.acct-grid>*,.cgrid>*{min-width:0}
-.cards-info span,.cards-info b{overflow-wrap:anywhere}
+.cards-info span,.cards-info b{overflow-wrap:break-word}
 @media (max-width:380px){.hdr .logo img{height:28px}.icon-btn{width:36px;height:36px}.acct-link{padding:7px}.hdr .btn-amz{padding:7px 10px;font-size:12px;margin-left:2px}.menu-toggle{width:34px}}
 @media (max-width:340px){.hdr .acct-link{display:none}}
-footer.site a,footer.site li{overflow-wrap:anywhere}
+footer.site a,footer.site li{overflow-wrap:break-word}
 .fgrid>*{min-width:0}
 form.cform,form.cform>*,form.cform input,form.cform select,form.cform textarea{min-width:0;max-width:100%}
 @media (max-width:360px){.auth-card .cform,.cgrid form.cform{padding-left:16px;padding-right:16px}}
 .amz-confirm{background:#fff8d1;border:2px dashed var(--ink);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.45;margin:4px 0 12px}
 /* bigger tap targets on phones */
 @media (max-width:760px){.wish{width:42px;height:42px}.fgrid li a{display:inline-block;padding:7px 0}.topstrip .right a{padding:6px 0}}
+
+/* ---- QA round 1 fixes (Dec 2026) ---- */
+[hidden]{display:none!important}
+.btn{justify-content:center}
+.cform label.check{display:block;position:relative;padding-left:30px}
+.cform label.check input{position:absolute;left:0;top:2px;flex-shrink:0}
+.search .results{max-height:min(420px,calc(100dvh - 170px))}
+.thumbs{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}
+@media (min-width:901px){.gallery{top:110px}.gallery .main{max-height:calc(100vh - 230px);aspect-ratio:auto;height:min(560px,calc(100vh - 230px))}}
+@media (max-width:900px){nav.main.open{max-height:calc(100dvh - 130px);overflow-y:auto}}
+@media (min-width:600px) and (max-width:900px){.pdp{grid-template-columns:1fr 1fr;gap:22px;align-items:start}}
+@media (max-height:500px) and (orientation:landscape){.gallery .main{max-height:80vh}}
+footer.site a[href^="tel:"],.topstrip a[href^="tel:"]{white-space:nowrap}
+.sr:focus,.sr:focus-visible{position:fixed!important;left:12px;top:12px;width:auto!important;height:auto!important;clip:auto!important;padding:10px 16px;background:#fff;border:2px solid var(--ink);border-radius:10px;z-index:200}
+@media (max-height:500px) and (max-width:900px){header.site{position:static}}
+@media (max-width:420px){.fgrid{grid-template-columns:1fr}}
