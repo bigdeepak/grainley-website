@@ -1,0 +1,17 @@
+rules_version = '2';
+
+// Grainley Foods website: each customer can only read and change their own profile.
+// Copy of the live rules in the Firebase console (checked 17 Dec 2026). Edit there, then update this file.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /customers/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'email', 'phone', 'city', 'birthday', 'marketingOptIn', 'consentAt', 'wishlist', 'cart', 'source', 'createdAt', 'updatedAt'])
+        && request.resource.data.wishlist is list
+        && request.resource.data.wishlist.size() <= 100
+        && (!('cart' in request.resource.data) || (request.resource.data.cart is map && request.resource.data.cart.size() <= 60));
+    }
+  }
+}
