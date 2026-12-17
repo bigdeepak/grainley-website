@@ -56,7 +56,7 @@
       var all = CAT.filter(function (p) { var h = (p.name + ' ' + p.keywords).toLowerCase(); return words.every(function (w) { return h.indexOf(w) > -1; }); }), hits = all.slice(0, 8);
       box.innerHTML = hits.length ? hits.map(function (p) {
         return '<a href="' + ROOT + p.url + '"><img src="' + ROOT + thumb(p.img) + '" alt="" loading="lazy"><span><b>' + p.name + '</b><small>' + p.sub + ' · from ₹' + p.price + '</small></span></a>';
-      }).join('') + (all.length > 8 ? '<a class="see-all" href="' + ROOT + 'shop.html?q=' + encodeURIComponent(q) + '"><span><b>See all ' + all.length + ' results</b></span></a>' : '') : '<a href="' + ROOT + 'shop.html"><span><b>No match for “' + q.replace(/</g, '') + '”</b><small>Browse all products</small></span></a>';
+      }).join('') + (all.length > 8 ? '<a class="see-all" href="' + ROOT + 'shop.html?q=' + encodeURIComponent(q) + '"><span><b>See all ' + all.length + ' results</b></span></a>' : '') : '<a href="' + ROOT + 'shop.html"><span><b>No match for “' + esc(q) + '”</b><small>Browse all products</small></span></a>';
       box.style.display = 'block'; sel = -1;
     }
     input.addEventListener('input', function () { render(input.value); });
@@ -93,6 +93,11 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') lb.classList.remove('open'); });
   }
 
+
+  function esc(v) { return String(v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  // ---------- image fallback ----------
+  document.addEventListener('error', function (e) { var i = e.target; if (i.tagName !== 'IMG' || i.dataset.fb) return; i.dataset.fb = 1; var u = i.src; setTimeout(function () { i.src = u + (u.indexOf('?') > -1 ? '&' : '?') + 'r=1'; i.onerror = function () { i.onerror = null; i.src = ROOT + 'assets/img/logo.webp'; i.classList.add('img-fb'); }; }, 800); }, true);
 
   // ---------- cart (stored in this browser; synced to the account when logged in) ----------
   var ITEMS = window.GRAINLEY_ITEMS || {}, TAG = window.GRAINLEY_TAG || '';
