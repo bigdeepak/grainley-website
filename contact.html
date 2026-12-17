@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=11">
+<link rel="stylesheet" href="assets/css/site.css?v=12">
 
 </head>
 <body data-page="contact">
@@ -63,14 +63,17 @@
     <a href="https://www.google.com/maps/search/?api=1&amp;query=Allied+Traders+594%2F035+Near+Vrindavan+Sector+6+C+Neel+Matha+Road+Nagar+Nigam+Food+Safety+Zone-19+Lucknow+Uttar+Pradesh+226002" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><div><b>Allied Traders</b><span>594/035, Near Vrindavan Sector 6 C, Neel Matha Road, Nagar Nigam Food Safety Zone-19, Lucknow, Uttar Pradesh 226002</span></div></a>
     <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><div><b>Order questions?</b><span>For delivery, returns or refunds on an Amazon order, use <a href="https://www.amazon.in/gp/css/order-history" target="_blank" rel="noopener">Your Orders on Amazon</a> for the fastest help.</span></div></div>
   </div>
-  <form class="cform" id="contact-form">
+  <form class="cform" id="contact-form" action="https://formspree.io/f/xnpvzkag" method="POST">
     <h2 class="h" style="font-size:26px">Send us a message</h2>
     <label>Your name<input name="name" required autocomplete="name"></label>
+    <label>Your email<input name="email" type="email" required autocomplete="email"></label>
     <label>Phone (optional)<input name="phone" type="tel" autocomplete="tel"></label>
     <label>Topic<select name="topic"><option>Product question</option><option>Bulk / wholesale order</option><option>Collaboration</option><option>Feedback</option><option>Something else</option></select></label>
     <label>Message<textarea name="message" rows="5" required></textarea></label>
+    <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="display:none">
     <button class="btn btn-coral" type="submit">Send message</button>
-    <p class="note">This opens your email app with the message ready to send to wecare@grainleyfoods.com.</p>
+    <p class="cform-msg" role="status" aria-live="polite"></p>
+    <p class="note">Your message comes straight to wecare@grainleyfoods.com. We reply within one working day.</p>
   </form>
 </div></div>
 </main>
@@ -116,6 +119,6 @@
 </footer>
 <div class="lb" aria-hidden="true"><button aria-label="Close">×</button><img alt=""></div>
 <script src="assets/js/catalog.js?v=9"></script>
-<script src="assets/js/site.js?v=11"></script>
+<script src="assets/js/site.js?v=12"></script>
 <script type="module" src="assets/js/auth.js?v=4"></script>
 </body></html>

@@ -201,13 +201,19 @@
   }
   if (document.body.dataset.page === 'wishlist') renderWishlist();
 
-  // ---------- contact form → email ----------
+  // ---------- contact form → Formspree ----------
   var cf = $('#contact-form');
   if (cf) cf.addEventListener('submit', function (e) {
     e.preventDefault();
-    var f = new FormData(cf);
-    var body = 'Name: ' + f.get('name') + '\nPhone: ' + (f.get('phone') || '-') + '\nTopic: ' + f.get('topic') + '\n\n' + f.get('message');
-    location.href = 'mailto:wecare@grainleyfoods.com?subject=' + encodeURIComponent('Website enquiry: ' + f.get('topic')) + '&body=' + encodeURIComponent(body);
+    var f = new FormData(cf), msg = cf.querySelector('.cform-msg'), btn = cf.querySelector('button[type=submit]');
+    f.append('_subject', 'Website enquiry: ' + f.get('topic'));
+    btn.disabled = true; msg.textContent = 'Sending…';
+    fetch(cf.action, { method: 'POST', body: f, headers: { Accept: 'application/json' } })
+      .then(function (r) { if (!r.ok) throw 0;
+        cf.reset(); msg.textContent = 'Thanks! Your message is sent. We\'ll reply within one working day.'; })
+      .catch(function () {
+        msg.innerHTML = 'Sorry, that didn\'t go through. Please email us at <a href="mailto:wecare@grainleyfoods.com">wecare@grainleyfoods.com</a>.'; })
+      .then(function () { btn.disabled = false; });
   });
 
   document.addEventListener('wishlist-refresh', function () { refreshWish(); if (document.body.dataset.page === 'wishlist') renderWishlist(); });

@@ -388,3 +388,4 @@ footer.site a[href^="tel:"],.topstrip a[href^="tel:"]{white-space:nowrap}
 /* readable coral: white text sits on a deeper coral (4.6:1), coral words in headings use a slightly deeper tone */
 .btn-coral,.hero .eyebrow b,.hero .stamp,.icon-btn .count,.search button,.social a:hover,.story,.value .ic,.wish[aria-pressed="true"],nav.main .hot::after,.cart-count,.wish-count{background:var(--coral-btn)}
 h1 em,.sec-head h2 em,.insta h2 em,.auth-side h2 em{color:var(--coral-head)}
+.cform-msg{margin:0;font-weight:600;color:var(--ink)}.cform-msg:empty{display:none}
