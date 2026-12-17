@@ -53,7 +53,7 @@ const next = () => { const n = new URLSearchParams(location.search).get('next');
 function paintHeader(user, profile) {
   document.querySelectorAll('.acct-link').forEach((a) => {
     const label = a.querySelector('.acct-label');
-    if (user) { a.href = ROOT + 'account.html'; a.setAttribute('aria-label', 'My account'); if (label) label.textContent = 'Hi, ' + ((profile && profile.name) || user.displayName || 'there').split(' ')[0]; }
+    if (user) { a.href = ROOT + 'account.html'; a.setAttribute('aria-label', 'My account'); if (label) label.textContent = 'Hi ' + ((profile && profile.name) || user.displayName || 'there').split(' ')[0]; }
     else { a.href = ROOT + 'login.html'; a.setAttribute('aria-label', 'Login or sign up'); if (label) label.textContent = 'Login'; }
   });
 }

@@ -1,7 +1,7 @@
 /* Grainley Foods website: brand system from the Grainley memory kit
    coral #ff5757 · butter cream #fff2c7 · olive #675c29 · Archivo Black (Heading Now stand-in) + Poppins */
 :root{
-  --coral:#ff5757; --coral-deep:#e8413f; --cream:#fff2c7; --cream-2:#fff8e1; --paper:#fffdf6;
+  --coral:#ff5757; --coral-deep:#c83232; --coral-btn:#d63a3a; --coral-head:#e8413f; --cream:#fff2c7; --cream-2:#fff8e1; --paper:#fffdf6;
   --olive:#675c29; --olive-2:#887426; --ink:#1f1a12; --ink-2:#4a4234; --line:#eadfbf;
   --teal:#3b74ba; --green:#152a17; --sun:#fad02c;
   --radius:18px; --shadow:0 10px 30px -12px rgba(80,60,10,.28);
@@ -385,3 +385,6 @@ footer.site a[href^="tel:"],.topstrip a[href^="tel:"]{white-space:nowrap}
 .sr:focus,.sr:focus-visible{position:fixed!important;left:12px;top:12px;width:auto!important;height:auto!important;clip:auto!important;padding:10px 16px;background:#fff;border:2px solid var(--ink);border-radius:10px;z-index:200}
 @media (max-height:500px) and (max-width:900px){header.site{position:static}}
 @media (max-width:420px){.fgrid{grid-template-columns:1fr}}
+/* readable coral: white text sits on a deeper coral (4.6:1), coral words in headings use a slightly deeper tone */
+.btn-coral,.hero .eyebrow b,.hero .stamp,.icon-btn .count,.search button,.social a:hover,.story,.value .ic,.wish[aria-pressed="true"],nav.main .hot::after,.cart-count,.wish-count{background:var(--coral-btn)}
+h1 em,.sec-head h2 em,.insta h2 em,.auth-side h2 em{color:var(--coral-head)}
